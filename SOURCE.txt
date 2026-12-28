@@ -1,0 +1,37 @@
+IMAGENETTE 320 PX   |   CST435
+Source    Jeremy Howard, fast.ai, Imagenette (ImageNet subset)
+Project   https://github.com/fastai/imagenette
+Archive   https://s3.amazonaws.com/fast-ai-imageclas/imagenette2-320.tgz
+Catalog   https://www.tensorflow.org/datasets/catalog/imagenette
+Class IDs and reference MD5   https://github.com/pytorch/vision/blob/main/torchvision/datasets/imagenette.py
+Retrieved 21 December 2026
+
+Archive size   341,663,724 bytes
+Archive SHA256   569b4497c98db6dd29f335d1f109cf315fe127053cedf69010d047f0188e158c
+Archive MD5      3df6f0d01a2c9592104656642f5e78a3
+
+Included files
+The 9,469 training photos and 3,925 validation photos are the original
+JPEGs from the 320 px edition. Both splits are used for image processing.
+There is no training of a predictive model. The original archive itself
+is omitted to avoid storing a second copy. The source CSV containing
+deliberately noisy class labels is unnecessary for this experiment.
+
+The index matches each local number to the original archive path.
+Local names follow the original archive order. JPEG data was copied
+without re-encoding. Class names reflect the original folder labels.
+The project code and guide were prepared with AI assistance. The dataset
+was obtained from fast.ai. Keep the source attribution in your report.
+Use the original download link when sharing the dataset outside the group.
+
+Photos per category
+Tench                        1,350
+English springer spaniel     1,350
+Cassette player              1,350
+Chain saw                    1,244
+Church                       1,350
+French horn                  1,350
+Garbage truck                1,350
+Gas pump                     1,350
+Golf ball                    1,350
+Parachute                    1,350

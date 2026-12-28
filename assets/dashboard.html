@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MPI image statistics | CST435</title>
+<style>{{STYLE}}</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="nav"><b>CST435 &nbsp; / &nbsp; PARALLEL COMPUTING</b><span id="source"></span></div>
+    <h1>Image processing with MPI</h1>
+    <p id="description"></p>
+    <div class="tabs" aria-label="Dashboard pages">
+      <button data-tab="run" aria-pressed="true">01 &nbsp; Performance</button>
+      <button data-tab="map" aria-pressed="false">02 &nbsp; Image stages</button>
+      <button data-tab="reduce" aria-pressed="false">03 &nbsp; Map &amp; Reduce</button>
+      <button data-tab="data" aria-pressed="false">04 &nbsp; Categories</button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="row controls" id="batches"><label for="batch">Images in this batch</label><select id="batch"></select><span class="small" id="setting"></span></div>
+  <section id="run">
+    <div class="stats" id="stats" aria-live="polite"></div>
+    <article>
+      <div class="row"><h2 id="measureTitle">Median batch time</h2>
+        <select id="measure" aria-label="Performance measure">
+          <option value="median_s">Time in seconds</option><option value="speedup">Speedup</option>
+          <option value="efficiency_pct">Efficiency</option><option value="images_per_s">Images per second</option>
+        </select>
+      </div>
+      <div id="bars"></div><p id="takeaway" class="note"></p>
+    </article>
+    <article>
+      <h2>Measured trials</h2><p class="small" id="timing"></p>
+      <div class="scroll"><table><thead><tr><th>Workers</th><th>Range (s)</th><th>Median (s)</th><th>Speedup</th><th>Efficiency</th><th>Images/s</th></tr></thead><tbody id="values"></tbody></table></div>
+    </article>
+  </section>
+  <section id="map" hidden>
+    <article>
+      <div class="row"><h2>From a photograph to an edge count</h2><select id="sample" aria-label="Example category"></select></div>
+      <p id="file" class="small"></p><div id="stages"></div>
+      <p class="note" id="mapNote"></p>
+    </article>
+    <article><h2>What the mapper emits</h2><div id="emit" class="stats"></div>
+      <p>Every image contributes to one category. Its brightness sum comes from the grayscale pixels before blurring. The last image shows the pixels included in the edge count in white.</p>
+    </article>
+  </section>
+  <section id="reduce" hidden>
+    <article>
+      <div class="row"><h2>Follow one category through MPI</h2><select id="key" aria-label="Image category"></select></div>
+      <div class="row" id="ranks" aria-label="Workers"><span>Workers</span></div>
+      <p class="small">Rank 0 distributes all file paths in turns. Each worker, including rank 0, reads its own photos and combines counts locally.</p>
+      <div class="lanes" id="lanes"></div>
+      <div class="reduction">↓ &nbsp; MPI.Reduce &nbsp; / &nbsp; SUM</div>
+      <div class="stats" id="aggregate"></div>
+      <p class="note" id="equation"></p>
+    </article>
+    <article><h2>Where each worker spent its time</h2>
+      <p class="small">Trial 1. Each bar uses the same scale. Waiting for other ranks can increase either communication phase.</p>
+      <div class="legend"><span>Scatter</span><span>Read and map</span><span>Reduce and wait</span></div>
+      <div id="workers"></div>
+      <div class="scroll"><table><thead><tr><th>Rank</th><th>Images</th><th>Scatter (ms)</th><th>Map (ms)</th><th>Reduce + wait (ms)</th></tr></thead><tbody id="phases"></tbody></table></div>
+    </article>
+  </section>
+  <section id="data" hidden>
+    <article><div class="row"><h2>Statistics by image category</h2>
+      <select id="quantity" aria-label="Category metric"><option value="edge_percent">Edge density</option><option value="brightness">Mean brightness</option><option value="images">Photo count</option></select></div>
+      <div id="categories"></div><p class="note" id="catNote"></p></article>
+  </section>
+  <footer><strong id="method"></strong><p id="detail"></p><p>Source &nbsp; / &nbsp; <a href="https://github.com/fastai/imagenette">Jeremy Howard, Imagenette 320 px</a> &nbsp; · &nbsp; Results in this page are embedded for offline viewing.</p></footer>
+</main>
+<script id="payload" type="application/json">{{DATA}}</script>
+<script>{{SCRIPT}}</script>
+</body>
+</html>

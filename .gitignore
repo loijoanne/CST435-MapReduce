@@ -1,0 +1,11 @@
+data/
+runs/
+*.tgz
+*.part
+__pycache__/
+.venv/
+*.pyc
+.idea/
+.vscode/
+CST435_Source_*.zip
+.ruff_cache/

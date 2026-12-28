@@ -1,0 +1,11 @@
+*
+!requirements.txt
+!image_index.csv
+!assets/
+!assets/**
+!src/
+!src/**
+!infra/
+!infra/**
+**/__pycache__/
+**/*.pyc
