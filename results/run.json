@@ -1,0 +1,23 @@
+{
+  "mode": "benchmark",
+  "environment": "docker",
+  "label": "",
+  "sizes": [
+    100,
+    1000,
+    5000,
+    10000
+  ],
+  "workers": [
+    1,
+    2,
+    4
+  ],
+  "repeats": 3,
+  "side": 256,
+  "threshold": 50,
+  "seed": 435,
+  "started_utc": "2026-12-24T09:43:21.459520+00:00",
+  "platform": "Linux",
+  "machine": "x86_64"
+}

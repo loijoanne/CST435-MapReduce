@@ -1,0 +1,5 @@
+NAME                      IMAGE                      COMMAND                  SERVICE   CREATED              STATUS                        PORTS
+cst435mapreduce-node1-1   cst435-image-stats:local   "/bin/sh /work/infra…"   node1     4 minutes ago        Up 4 minutes (healthy)        
+cst435mapreduce-node2-1   cst435-image-stats:local   "/bin/sh /work/infra…"   node2     About a minute ago   Up About a minute (healthy)   
+cst435mapreduce-node3-1   cst435-image-stats:local   "/bin/sh /work/infra…"   node3     4 seconds ago        Up 3 seconds (healthy)        
+cst435mapreduce-node4-1   cst435-image-stats:local   "/bin/sh /work/infra…"   node4     4 seconds ago        Up 3 seconds (healthy)

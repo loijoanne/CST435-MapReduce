@@ -1,0 +1,16 @@
+{
+  "hosts_in_rank_order": [
+    "node1",
+    "node2"
+  ],
+  "workers": 2,
+  "containers": true,
+  "python": "3.12.16",
+  "opencv": "4.12.0",
+  "opencv_threads": 1,
+  "mpi4py": "4.1.1",
+  "mpi": "Open MPI v4.1.4, package: Debian OpenMPI, ident: 4.1.4, repo rev: v4.1.4, May 26, 2022",
+  "numpy": "2.2.6",
+  "side": 256,
+  "threshold": 50
+}

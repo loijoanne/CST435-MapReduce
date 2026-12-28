@@ -1,0 +1,13 @@
+images,workers,measured_trials,files_per_trial,output_match,category_sums,hosts
+100,1,3,100,PASS,PASS,node1
+1000,1,3,1000,PASS,PASS,node1
+5000,1,3,5000,PASS,PASS,node1
+10000,1,3,10000,PASS,PASS,node1
+100,2,3,100,PASS,PASS,node1|node2
+1000,2,3,1000,PASS,PASS,node1|node2
+5000,2,3,5000,PASS,PASS,node1|node2
+10000,2,3,10000,PASS,PASS,node1|node2
+100,4,3,100,PASS,PASS,node1|node2|node3|node4
+1000,4,3,1000,PASS,PASS,node1|node2|node3|node4
+5000,4,3,5000,PASS,PASS,node1|node2|node3|node4
+10000,4,3,10000,PASS,PASS,node1|node2|node3|node4

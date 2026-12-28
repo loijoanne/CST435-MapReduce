@@ -1,50 +1,264 @@
-# CST435 · Parallel image statistics with MPI
+# CST435 – Parallel and Cloud Computing
+## Project 1: Parallel Image Processing Using MapReduce and MPI
 
-**Research question.** For a fixed set of photos, how does adding Docker containers change the time needed to measure brightness and edge density by category? Do the workers produce exactly the same answers?
+## 1. Project Overview
 
-A photo archive could use these statistics to find categories with unusual lighting or lots of fine detail. This project measures those properties directly. It uses Python, OpenCV and a MapReduce calculation implemented with MPI. Docker provides the environment. Hadoop and Spark are unnecessary for this MPI option.
+This project implements a parallel image processing system using the **MapReduce programming model** and **Message Passing Interface (MPI)** to process the Imagenette 320 image dataset.
 
-## 1. See the result before installing anything
+Processing large collections of images can be time-consuming, particularly when multiple image processing operations are performed sequentially. To address this challenge, this project distributes image processing tasks across multiple workers using MPI, allowing images to be processed concurrently.
 
-In the **full ZIP**, extract everything and double-click **START_HERE.html**. Try the following in the local dashboard.
+The system uses **Python and OpenCV** to process images through resizing, grayscale conversion, Gaussian blurring, and Sobel edge detection. It calculates two image characteristics:
 
-1. In **Image stages**, choose Church and follow one real image from colour to its binary edge mask.
-2. In **Map & Reduce**, select 10,000 images and Church. Switch between 1, 2 and 4 workers. The partial counts change while the final total stays the same.
-3. In **Performance**, switch the metric to speedup. Compare two batch sizes.
-4. In **Categories**, compare the fraction of edge pixels for French horn and Golf ball. The difference describes the photographs in this sample. Background and lighting matter too.
+- **Average Brightness:** Measures the overall brightness of an image.
+- **Edge Density:** Measures the proportion of edge pixels in an image, indicating the amount of visual detail.
 
-The full ZIP includes 13,394 real Imagenette photos. The smaller source export omits the photos and local examples. Both packages use the same analysis code. See [Dataset source](SOURCE.txt), [Method](docs/METHOD.md) and [Report and video plan](docs/ASSESSMENT.md).
+The processed results are aggregated by image category using the MapReduce approach.
 
-**Evidence boundary.** The included results came from real Open MPI jobs on one shared Linux host. The Compose configuration was checked, but the Docker engine and a cloud VM were unavailable during preparation. Collect your group's own container results on a private or public cloud before writing your conclusions.
+Docker containers provide isolated processing environments, while Docker Compose manages the container configurations. The system is deployed on a single Microsoft Azure Virtual Machine (VM), where different container configurations are tested to evaluate the performance of parallel processing.
 
-## 2. Try a small run on Windows
+The project compares configurations using **1, 2, and 4 Docker containers** to investigate how increasing the number of workers affects execution time, speedup, throughput, and processing consistency.
 
-One group member can operate the computer or VM while the others follow by screen sharing. A second laptop is unnecessary for the container comparison. You can also skip Windows setup and go directly to step 3.
+## 2. Project Objectives
 
-1. Extract to a short local path such as `C:\CST435`. Open the folder containing `lab.py` and `compose.yaml` in VS Code.
-2. Use [Python 3.10 or later](https://www.python.org/downloads/windows/) and [Docker Desktop with Linux containers](https://docs.docker.com/desktop/setup/install/windows-install/). Python packages and Open MPI are installed in the image during the first build.
-3. For the **Virtual Machine Platform** installer error, follow the installer prompt. On a personal laptop with administrator access, run `wsl --install` in administrator PowerShell, restart Windows, then rerun Docker Desktop setup with WSL 2. If the device is managed, use your cloud VM or ask its administrator. [Microsoft WSL instructions](https://learn.microsoft.com/en-us/windows/wsl/install)
-4. Start Docker Desktop. Choose **Terminal → New Terminal** in VS Code. Enter each command separately. Use `python` if your launcher uses that name instead of `py`.
+The main objectives are:
 
-```powershell
-py --version
-py lab.py verify
-docker version
-docker compose version
-py lab.py demo
+1. To develop an image processing application using OpenCV and the MapReduce programming model to calculate average brightness and edge density.
+2. To implement MPI-based parallel image processing using multiple Docker containers deployed on a Microsoft Azure Virtual Machine.
+3. To evaluate the performance of 1, 2, and 4 container configurations using different dataset sizes.
+4. To compare execution time, speedup, throughput, and processing correctness across different configurations.
+
+## 3. Dataset and Image Processing
+
+**Dataset:** Imagenette 320
+
+| Description | Details |
+|---|---|
+| Total images | 13,394 |
+| Number of categories | 10 |
+| Original image resolution | 320 pixels |
+| Processing resolution | 256 × 256 pixels |
+| Image processing library | OpenCV |
+
+### Image Processing Pipeline
+
+Each image undergoes the following processing stages:
+
+1. **Image Resizing:** Resizes the original image to 256 × 256 pixels.
+2. **Grayscale Conversion:** Converts the colour image into a grayscale image.
+3. **Gaussian Blurring:** Reduces image noise and unnecessary details.
+4. **Sobel Edge Detection:** Identifies edges and boundaries within the image.
+5. **Feature Calculation:** Calculates average brightness and edge density.
+
+The resulting image statistics are grouped and aggregated according to their respective image categories.
+
+## 4. Technologies Used
+
+| Technology | Purpose |
+|---|---|
+| Python | Main programming language |
+| OpenCV | Image processing and feature extraction |
+| NumPy | Numerical calculations and array operations |
+| MPI (mpi4py) | Communication and coordination between parallel workers |
+| MapReduce | Distributes image processing tasks and aggregates results |
+| Docker | Provides isolated processing environments |
+| Docker Compose | Builds and manages multiple containers |
+| Microsoft Azure VM | Cloud environment for deploying and running experiments |
+
+## 5. System Architecture
+
+The system follows the MapReduce programming model.
+
+### Map Phase
+- The image dataset is divided into smaller workloads.
+- MPI distributes image processing tasks among available workers.
+- Each worker independently processes its assigned images.
+- Average brightness and edge density are calculated for each image.
+
+### Reduce Phase
+- Results from all workers are collected.
+- Image statistics are grouped by category.
+- The system aggregates the results and generates the final statistical outputs.
+
+### Performance Evaluation
+The system evaluates three container configurations:
+
+- 1 Docker container
+- 2 Docker containers
+- 4 Docker containers
+
+All configurations run on the same Azure VM to maintain a consistent experimental environment.
+
+## 6. Running the Project on Microsoft Azure VM
+
+This section describes how to download the project, prepare the Azure Virtual Machine (VM), connect to the VM using an SSH private key, and execute the parallel image processing experiments.
+
+### 6.1 Download the Project
+
+1. Download the project ZIP file from the GitHub repository.
+2. Extract the ZIP file on your local computer.
+3. Locate the extracted project folder.
+4. Ensure that the `key.pem` file provided when creating your Azure VM is available on your local computer.
+
+Your local folder should contain the following:
+
+```text
+CST435_Project/
+│
+├── key.pem
+└── project-folder/
+    └── project.zip
 ```
 
-The full ZIP supports `verify` offline, even before Docker works. With a source export, run `py lab.py download` first. The demo checks all the input hashes, builds the image, then processes 8 and 100 photos using 1, 2 and 4 containers. The first build needs internet access for the base image and packages.
+Alternatively, keep `key.pem` and `project.zip` in the same directory for easier access.
 
-**Success** means the terminal prints “All output checks passed” and a path. Open that new `dashboard.html` in a browser. Each run gets a separate timestamped folder in `runs/`. You can share the HTML on its own. It contains all the data it needs.
+**Important:** Keep your `key.pem` private. Do not upload it to GitHub or share it with others.
 
-## 3. Collect the assignment measurements on a cloud VM
+### 6.2 Azure VM Prerequisites
 
-Use one Linux VM on a private or public cloud, such as a university cloud or an existing Azure VM. This design compares containers on **one VM**. All containers share the VM's CPU capacity and storage. A VM with 4 or more vCPUs, 8 GB RAM and room for Docker images is a practical starting point. Record the actual resources. Use an approved VM within your budget.
+Before running the project, create or prepare an Ubuntu-based Azure Virtual Machine.
 
-1. Choose an Ubuntu VM with Python 3.10+ and [Docker Engine with the Compose plugin](https://docs.docker.com/engine/install/ubuntu/). Your account needs permission to run Docker. Use a Compose version that supports `up --wait` and `cp`. The lab publishes no host ports. Use your existing VM access method.
-2. Upload the full ZIP with your usual file transfer tool and extract it on the VM. Alternatively, run `py export_source.py` on Windows and upload just the small source ZIP. Run `python3 lab.py download` in that extracted folder on the VM to fetch the official 320 px archive. The archive is checked before the JPEGs are extracted.
-3. In the directory with `lab.py`, record the following details. Save the VM type and storage type from the cloud console as well. Hide addresses, subscription IDs and credentials before sharing screenshots.
+The recommended VM specifications are:
+
+| Component | Recommended Configuration |
+|---|---|
+| Operating System | Ubuntu Linux 22.04 LTS or later |
+| CPU | 4 vCPUs or more |
+| RAM | 8 GB or more |
+| Storage | Sufficient space for the dataset, Docker images and experimental results |
+| Authentication | SSH private key (`.pem`) |
+| Network | SSH access through port 22 |
+
+The VM should have sufficient CPU and memory resources to support multiple Docker containers running MPI workers simultaneously.
+
+**Note:** All container configurations (1, 2 and 4 containers) will run on the same Azure VM for a consistent performance comparison.
+
+### 6.3 Connect to the Azure VM
+
+Open PowerShell on your local computer and navigate to the directory containing your `key.pem` file.
+
+For example:
+
+```powershell
+cd C:\Users\YourName\Desktop\CST435_Project
+```
+
+Ensure that the private key has the appropriate permissions. If necessary, use:
+
+```powershell
+icacls.exe key.pem /inheritance:r
+icacls.exe key.pem /grant:r "$($env:USERNAME):(R)"
+```
+
+Connect to the Azure VM using SSH:
+
+```powershell
+ssh -i key.pem username@your-vm-public-ip
+```
+
+Replace:
+- `username` with your Azure VM username.
+- `your-vm-public-ip` with the public IP address of your Azure VM.
+
+After successfully connecting, the terminal will display the Ubuntu VM command prompt.
+
+### 6.4 Install the Required Software Packages
+
+Before running the project, install the necessary software on the Ubuntu VM.
+
+**Step 1: Update the package list**
+
+```bash
+sudo apt update
+sudo apt upgrade -y
+```
+
+**Step 2: Install the basic required packages**
+
+```bash
+sudo apt install -y \
+    unzip \
+    wget \
+    curl \
+    ca-certificates \
+    python3 \
+    python3-pip
+```
+
+**Step 3: Install Docker Engine and Docker Compose**
+
+Follow the official Docker installation guide for Ubuntu:
+
+https://docs.docker.com/engine/install/ubuntu/
+
+Install Docker Engine and the Docker Compose plugin.
+
+**Step 4: Verify the installations**
+
+```bash
+python3 --version
+docker --version
+docker compose version
+```
+
+The project uses Docker to build the processing environment. Python packages and Open MPI dependencies are installed inside the Docker image during the build process.
+
+Therefore, installing OpenCV, NumPy, mpi4py and Open MPI separately on the VM host is not required.
+
+### 6.5 Upload the Project ZIP to the Azure VM
+
+After connecting to the VM, open another PowerShell terminal on your local computer.
+
+Navigate to the directory containing the project ZIP and private key:
+
+```powershell
+cd C:\Users\YourName\Desktop\CST435_Project
+```
+
+Transfer the project ZIP file to the Azure VM using SCP:
+
+```powershell
+scp -i key.pem project.zip username@your-vm-public-ip:~/
+```
+
+After the transfer completes, return to the SSH terminal connected to the Azure VM.
+
+### 6.6 Extract the Project ZIP on the VM
+
+Navigate to the home directory:
+
+```bash
+cd ~
+```
+
+Extract the uploaded ZIP file:
+
+```bash
+unzip project.zip
+```
+
+Navigate into the extracted project directory containing `lab.py` and `compose.yaml`:
+
+```bash
+cd project-folder
+```
+
+Verify that the required project files are available:
+
+```bash
+ls -la
+```
+
+If you uploaded the full ZIP containing the Imagenette 320 dataset, the dataset should already be included.
+
+If you uploaded the smaller source ZIP without the image files, download the dataset using:
+
+```bash
+python3 lab.py download
+```
+
+### 6.7 Verify the VM Environment
+
+Before executing the experiment, verify the installed software and available VM resources.
 
 ```bash
 python3 --version
@@ -56,72 +270,213 @@ free -h
 df -h .
 ```
 
-4. Run the demo. If it passes, run the benchmark on the same VM with other demanding tasks stopped. Leave the terminal open. Wait for completion before starting a second run.
+These commands verify the Python version, Docker installation, Docker Compose configuration, CPU specifications, available memory and disk space.
+
+### 6.8 Run the Demo
+
+Before conducting the actual benchmark, execute the demo to verify that the Docker environment and parallel processing system are working correctly.
 
 ```bash
 python3 lab.py demo
+```
+
+The demo performs the following operations:
+
+1. Verifies the dataset and image integrity.
+2. Builds the Docker image.
+3. Starts the required Docker containers.
+4. Processes sample datasets of 8 and 100 images.
+5. Tests the 1, 2 and 4 container configurations.
+6. Checks the consistency of the generated results.
+
+**Expected result:**
+
+```text
+All output checks passed
+```
+
+A dashboard HTML file will also be generated. The file can be downloaded and opened locally using a web browser.
+
+### 6.9 Execute the Performance Benchmark
+
+After the demo completes successfully, execute the full benchmark:
+
+```bash
 python3 lab.py benchmark
 ```
 
-The benchmark uses 100, 1,000, 5,000 and 10,000 photos, with one warmup and three timed trials per configuration. There are 36 measured trials. The same input files and filter settings are used for all worker counts. You can add a short description with `--label "Group run on 4 vCPUs"` if accurate.
+The benchmark evaluates four different dataset sizes:
 
-5. Download the entire new `runs/docker_benchmark_...` folder to your laptop. Keep the original files and open its `dashboard.html` locally. Save your evidence before releasing any VM. Check the provider's stop or deallocation procedure and continuing storage charges.
+| Experiment | Number of Images |
+|---|---:|
+| 1 | 100 |
+| 2 | 1,000 |
+| 3 | 5,000 |
+| 4 | 10,000 |
 
-### Files to use in your discussion
+Each dataset size is tested using three different Docker container configurations:
 
-| File inside your run | What it shows |
-|---|---|
-| `docker_ps_1.txt`, `docker_ps_2.txt`, `docker_ps_4.txt` | Running Compose services for each configuration |
-| `raw/placement_4.json`, `run.json` | MPI hostnames, software versions, test settings and start time |
-| `checks.csv`, `trials.csv` | Coverage, output matches, trial durations and reference fingerprints |
-| `summary.csv` | Median, range, speedup, efficiency and throughput |
-| `worker_times.csv` | Time spent distributing paths, processing images, reducing and waiting |
-| `category_stats.csv`, `raw/contributions_4.csv` | Category totals and each rank's contribution in trial 1 |
-| `examples/`, `charts/` | Five image stages per available category and five high-resolution report figures |
-| `dashboard.html` | Interactive offline demonstration based on that run |
+- 1 Docker container
+- 2 Docker containers
+- 4 Docker containers
 
-### Optional experiments
+Each configuration performs one warm-up run followed by three timed trials.
 
-Change one factor at a time. If timings vary, repeat the full comparison with five timed trials. If time permits, test whether a higher image resolution changes the benefit of extra workers. Use matching batch sizes and repeat counts for both settings. Resizing changes image content, so compare correctness across worker counts **within each resolution**.
+Therefore, the benchmark produces:
+
+**4 dataset sizes × 3 container configurations × 3 timed trials = 36 measured trials.**
+
+The benchmark records execution time, speedup, parallel efficiency, throughput, worker processing time and output consistency.
+
+**Important:** Allow each benchmark to complete before starting another. Avoid running other CPU-intensive applications on the VM during the experiment.
+
+### 6.10 Retrieve the Experimental Results
+
+After the benchmark completes, the generated results will be stored in a timestamped directory:
+
+```text
+runs/
+└── docker_benchmark_.../
+    ├── dashboard.html
+    ├── summary.csv
+    ├── trials.csv
+    ├── checks.csv
+    ├── worker_times.csv
+    ├── category_stats.csv
+    ├── charts/
+    ├── examples/
+    └── raw/
+```
+
+To download the benchmark results, open a new PowerShell terminal on your local computer:
+
+```powershell
+scp -i key.pem -r username@your-vm-public-ip:~/project-folder/runs/docker_benchmark_... ./
+```
+
+Replace `docker_benchmark_...` with the actual benchmark directory name.
+
+Once downloaded, open `dashboard.html` in your local browser to explore the experimental results, performance comparisons and image processing statistics.
+
+## 7. Experimental Results and Output Files
+
+The experimental results generated from the parallel image processing benchmark are included in this GitHub repository.
+
+The results allow users to examine the performance of different Docker container configurations (1, 2 and 4 containers) across different dataset sizes.
+
+### 7.1 Results Directory
+
+The benchmark results are organised in the following directory:
+
+```text
+results
+├── dashboard.html
+├── summary.csv
+├── trials.csv
+├── checks.csv
+├── worker_times.csv
+├── category_stats.csv
+├── charts/
+├── examples/
+└── raw/
+```
+
+### 7.2 Accessing the Results
+
+To access the experimental results:
+
+1. Open the `results/` directory in this GitHub repository.
+2. Download `dashboard.html` and the associated result files.
+3. Open `dashboard.html` using a web browser to explore the performance comparisons and image processing statistics.
+
+**Note:** Download the HTML file rather than relying on GitHub's file preview. The dashboard is designed to be opened locally in a web browser.
+
+### 7.3 Performance Analysis
+
+The experimental results can be used to analyse:
+
+- **Execution Time:** Compares the time required to process images using different container configurations.
+- **Speedup:** Measures the performance improvement achieved through parallel processing.
+- **Parallel Efficiency:** Evaluates how effectively additional workers utilise the available computing resources.
+- **Throughput:** Measures the number of images processed per unit of time.
+- **Processing Consistency:** Verifies whether different container configurations produce consistent image processing results.
+
+These measurements provide the basis for evaluating the effectiveness and scalability of the MPI-based MapReduce implementation on Microsoft Azure.
+
+
+
+## 8. Optional Experiments
+
+Additional experiments can be conducted to investigate how the image resolution and number of benchmark repetitions affect processing performance.
+
+### Increase the Number of Trials
 
 ```bash
 python3 lab.py benchmark --repeats 5
+```
+
+### Increase Image Resolution
+
+```bash
 python3 lab.py benchmark --repeats 5 --side 512
 ```
 
-To use the complete dataset, add `--sizes 100 1000 5000 10000 13394`. All settings are saved. The default edge threshold is 50.
-
-## 4. Where to read the code
-
-| File | Responsibility |
-|---|---|
-| `lab.py`, `verify_data.py`, `src/download.py` | Commands, dataset verification and optional download |
-| `compose.yaml`, `infra/`, `src/cluster.py` | Build once, launch services, verify connections, run MPI and retrieve results |
-| `src/records.py`, `src/experiment.py` | Reproducible file split, MPI operations, timers and logs |
-| `src/imaging.py`, `src/validation.py` | Map, local totals, output checks and final statistics |
-| `src/analysis.py`, `src/charts.py`, `src/report.py`, `assets/` | Validate evidence, calculate metrics and create the dashboard |
-| `tests/` | Small, deterministic checks with known answers |
-
-For a **local Linux development run only**, use Python 3.12 with Open MPI installed and a virtual environment. Run as a regular user. These commands are optional when using Docker.
+### Process the Complete Dataset
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-python -m unittest discover -s tests -v
-python lab.py demo --local
+python3 lab.py benchmark --sizes 100 1000 5000 10000 13394
 ```
 
-The `--local` flag launches MPI processes directly on one host. Leave this flag off for the required cloud container comparison.
+For a fair comparison, maintain consistent dataset sizes, image processing settings, and benchmark repetitions across the configurations being evaluated.
 
-## 5. Recover from a failed run
+## 9. Project Structure
 
-- **No Docker server shown by `docker version`** — start Docker Desktop or the Linux Docker service. Check that the engine uses Linux containers.
-- **Missing or changed JPEGs** — check that the ZIP was fully extracted. Move an incomplete `data` folder to a backup location and run `python3 lab.py download` or re-extract a fresh copy.
-- **Previous lab exists** — inspect `docker compose ps -a` and `docker compose logs` from this folder. The project name is `cst435mapreduce`. Run only one copy at a time.
-- **Interrupted benchmark** — the launcher retains the containers for diagnosis. If the printed directory exists, use `docker compose cp node1:/tmp/RUN_NAME/. recovered/` with the actual run name and an empty recovery folder. Save needed evidence first. After confirming no other group member is using this lab, run `docker compose down --volumes` in this project to remove its containers and temporary public key volume. Your host photos and results remain in place. A successful run performs this cleanup itself.
-- **Placement or output check failed** — keep the log. Check `compose.yaml`, the shared input folder and the printed host list. Repeat the complete run after fixing the problem. Exclude incomplete folders from your performance claims.
+```text
+project/
+│
+├── lab.py
+├── verify_data.py
+├── export_source.py
+├── compose.yaml
+├── requirements.txt
+│
+├── src/
+│   ├── download.py
+│   ├── cluster.py
+│   ├── records.py
+│   ├── experiment.py
+│   ├── imaging.py
+│   ├── validation.py
+│   ├── analysis.py
+│   ├── charts.py
+│   └── report.py
+│
+├── infra/
+├── assets/
+├── tests/
+├── docs/
+└── results
+```
 
-## 6. Attach the source
+## 10. Expected Outcomes
 
-Run `py export_source.py` on Windows or `python3 export_source.py` on Linux after final edits. It creates a small timestamped ZIP of the code, configuration, guides and image index. It omits all photos and generated results. Inspect the ZIP and include any extra project files you added outside the listed source folders. Attach the source and your own evidence as required by the course. Cite software and data, and disclose AI assistance according to the course rules.
+Through this project, the system aims to demonstrate how MPI-based parallel processing can improve image processing performance by distributing workloads across multiple Docker containers.
+
+The experimental results will be used to:
+
+- Compare execution time across different container configurations.
+- Evaluate speedup and parallel efficiency.
+- Measure image processing throughput.
+- Investigate the impact of workload distribution and communication overhead.
+- Verify that parallel processing produces consistent statistical results across all configurations.
+
+The results will help determine whether increasing the number of Docker containers improves processing performance and how effectively the available VM resources are utilized.
+
+## 11. References
+
+- MPI (Message Passing Interface): https://www.mpi-forum.org/
+- OpenCV: https://opencv.org/
+- Docker: https://www.docker.com/
+- Microsoft Azure: https://azure.microsoft.com/
+- Imagenette Dataset: Refer to [SOURCE.txt](SOURCE.txt) for the dataset source and details.
+
